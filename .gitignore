@@ -1,0 +1,8 @@
+.env
+cookies.txt
+cookies.txt.*
+*.db
+__pycache__/
+*.pyc
+uploads/
+venv/

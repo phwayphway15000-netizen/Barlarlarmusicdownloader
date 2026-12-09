@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Barlalar DJ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============ taikhoan24h-style glass design language ============ */
+:root{
+  --bg:#070b16;
+  --tx:#eef4ff;
+  --mut:#8fa3c8;
+  --b1:#168be8; --b2:#0966ce; --bDeep:#1266b8; --bDeeper:#073567;
+  --blueGrad:linear-gradient(115deg,#168be8,#0966ce);
+  --r1:#f12545; --r2:#d0092e; --redGrad:linear-gradient(110deg,#f12545,#d0092e);
+  --glass:rgba(255,255,255,.045);
+  --glassLine:rgba(255,255,255,.16);
+  --card2:#101e32;
+  --line:rgba(255,255,255,.09);
+  --ok:#4ade80; --warn:#fbbf24; --err:#f87171;
+  --r:22px; --rSm:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Be Vietnam Pro',-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{
+  background:var(--bg);color:var(--tx);min-height:100dvh;overscroll-behavior:none;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(54,43,138,.42), transparent 34%),
+    radial-gradient(circle at 85% 88%, rgba(18,102,184,.20), transparent 40%),
+    radial-gradient(circle at 50% 120%, rgba(241,37,69,.10), transparent 45%);
+  background-attachment:fixed;
+}
+.shell{max-width:480px;margin:0 auto;padding:0 0 100px}
+header{position:sticky;top:0;z-index:10;padding:18px 18px 12px;
+  background:linear-gradient(180deg,rgba(7,11,22,.85),rgba(7,11,22,.4) 80%,transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.logo{display:flex;align-items:center;gap:13px}
+.logo .disc{width:44px;height:44px;border-radius:50%;flex-shrink:0;object-fit:cover;display:block;
+  box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 30px rgba(22,139,232,.55);
+  animation:spin 9s linear infinite;animation-play-state:paused}
+.logo h1{font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:-.6px;line-height:1.1}
+.logo .sub{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.3px;margin-top:2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+body.playing .logo .disc{animation-play-state:running}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;
+  background:rgba(10,16,32,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--glassLine);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav .in{max-width:480px;margin:0 auto;display:flex;gap:6px}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 7px;border-radius:14px;
+  font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all .15s}
+nav button .ico{font-size:20px;filter:grayscale(1);opacity:.55;transition:all .15s}
+nav button.on{color:#fff;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+nav button.on .ico{filter:none;opacity:1;transform:translateY(-1px)}
+nav button:active .ico{transform:scale(.88)}
+main{padding:16px 16px}
+section{display:none;animation:fade .25s ease} section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){section,.logo .disc,nav button .ico{animation:none;transition:none}}
+.card{background:var(--glass);border:1px solid var(--glassLine);border-radius:var(--r);
+  padding:18px;margin-bottom:14px;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.card h2{font-size:14px;font-weight:800;margin-bottom:5px;letter-spacing:.2px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.6}
+.tk{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:16px;cursor:pointer;transition:background .12s}
+.tk:active{background:rgba(255,255,255,.06)}
+.tk .art{width:46px;height:46px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;position:relative;
+  font-size:13px;font-weight:900;color:#fff;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.tk .art .key{position:relative;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.6);letter-spacing:.3px}
+.tk .meta{flex:1;min-width:0}
+.tk .tt{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.1px}
+.tk .st{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.tk .tags{display:flex;gap:5px;align-items:center;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:10.5px;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.07);color:var(--mut);font-weight:700;white-space:nowrap}
+.pill.acc{background:rgba(22,139,232,.18);color:#6ec1ff;border:1px solid rgba(22,139,232,.3)}
+.num{color:var(--mut);width:20px;font-size:12px;font-weight:800;text-align:right;flex-shrink:0}
+.ebar{width:56px;height:5px;background:rgba(255,255,255,.09);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle}
+.ebar i{display:block;height:100%;background:var(--blueGrad);border-radius:3px;box-shadow:0 0 8px rgba(22,139,232,.6)}
+select,input[type=text],input:not([type]){background:var(--card2);border:1px solid var(--glassLine);color:var(--tx);
+  border-radius:12px;padding:12px 13px;width:100%;font-size:14px;appearance:none;font-family:inherit}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238fa3c8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.btn{background:var(--blueGrad);border:0;color:#fff;padding:13px 19px;border-radius:13px;font-weight:800;cursor:pointer;font-size:14px;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:46px;letter-spacing:.2px;
+  box-shadow:0 10px 26px rgba(9,102,206,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .1s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn2{background:var(--card2);color:var(--tx);border:1px solid var(--glassLine);box-shadow:none}
+.btn2:active{background:#16263f}
+.btnrow{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:130px}
+.moods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.mood{background:var(--card2);border:1.5px solid var(--glassLine);border-radius:16px;padding:16px 13px;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .1s;text-align:left;color:var(--tx);font-family:inherit}
+.mood .mi{font-size:24px;display:block;margin-bottom:8px}
+.mood b{font-size:13.5px;display:block;font-weight:800}
+.mood span{font-size:11px;color:var(--mut);display:block;margin-top:3px;line-height:1.4}
+.mood.on{border-color:var(--b1);background:rgba(22,139,232,.10);box-shadow:0 0 0 1px rgba(22,139,232,.25),0 0 24px rgba(22,139,232,.15)}
+.mood:active{transform:scale(.98)}
+.chk{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:13px;cursor:pointer}
+.chk:active{background:rgba(255,255,255,.05)}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .box{width:22px;height:22px;border-radius:8px;border:1.5px solid var(--mut);flex-shrink:0;display:grid;place-items:center;transition:all .15s}
+.chk input:checked+.box{background:var(--blueGrad);border-color:var(--b1);box-shadow:0 0 12px rgba(22,139,232,.5)}
+.chk input:checked+.box::after{content:'✓';color:#fff;font-size:13px;font-weight:900}
+.chk input:focus-visible+.box{outline:2px solid var(--b1);outline-offset:2px}
+.statelines{padding:42px 20px;text-align:center;color:var(--mut);font-size:13px;line-height:1.7}
+.statelines .big{font-size:38px;display:block;margin-bottom:12px;filter:drop-shadow(0 0 18px rgba(22,139,232,.4))}
+.skel{padding:12px 10px;display:flex;gap:12px;align-items:center}
+.skel .a{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.07);animation:pulse 1.2s ease-in-out infinite}
+.skel .l{flex:1}.skel .l i{display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.07);margin:5px 0;animation:pulse 1.2s ease-in-out infinite}
+.skel .l i:last-child{width:58%}
+@keyframes pulse{50%{opacity:.4}}
+.count{font-size:11px;color:var(--mut);font-weight:800;margin:4px 4px 12px;text-transform:uppercase;letter-spacing:1px}
+.count b{color:var(--tx)}
+.toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);
+  background:#16273f;border:1px solid var(--glassLine);color:var(--tx);padding:11px 19px;border-radius:12px;font-size:13px;font-weight:700;
+  opacity:0;pointer-events:none;transition:all .25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(22,139,232,.15);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.dl{display:flex;gap:10px;margin-top:14px}
+.dl a{flex:1;text-decoration:none}
+.dl a .btn{width:100%}
+</style></head>
+<body>
+<div class="shell">
+<header>
+  <div class="logo">
+    <img class="disc" src="/assets/logo.png" alt="Barlalar">
+    <div><h1>Barlalar DJ</h1><div class="sub" id="libCount">Loading…</div></div>
+  </div>
+</header>
+<main>
+<section id="s-lib" class="on">
+  <div id="libList"></div>
+</section>
+<section id="s-set">
+  <div class="card">
+    <h2>🔗 Build a set</h2>
+    <div class="hint" style="margin-bottom:14px">Pick a seed track — the builder chains Camelot-compatible tracks (±1 step or A↔B) within ±6% BPM, ordered by rising energy.</div>
+    <select id="seedSel" aria-label="Seed track"><option value="">— pick a track —</option></select>
+    <div class="btnrow"><button class="btn" onclick="build()">⚡ Build set</button></div>
+  </div>
+  <div id="setOut"></div>
+</section>
+<section id="s-ai">
+  <div class="card">
+    <h2>🤖 Suggest a set</h2>
+    <div class="hint">Pick the mood — I'll choose a seed and build the chain.</div>
+    <div class="moods">
+      <button class="mood" data-m="warmup" onclick="aiGo('warmup',this)"><span class="mi">🌅</span><b>Warm-up</b><span>Low energy seed, slow build</span></button>
+      <button class="mood" data-m="peak" onclick="aiGo('peak',this)"><span class="mi">🔥</span><b>Peak-time</b><span>Highest energy opener</span></button>
+      <button class="mood" data-m="closing" onclick="aiGo('closing',this)"><span class="mi">🌙</span><b>Closing</b><span>Lowest BPM, wind down</span></button>
+      <button class="mood" data-m="random" onclick="aiGo('random',this)"><span class="mi">🎲</span><b>Surprise me</b><span>Random seed</span></button>
+    </div>
+    <div id="aiOut" class="hint" style="margin-top:14px"></div>
+  </div>
+</section>
+<section id="s-exp">
+  <div class="card">
+    <h2>📤 Export</h2>
+    <div class="hint" style="margin-bottom:12px">Select tracks → export M3U + CSV with Rekordbox/Serato columns (title, artist, BPM, key, Camelot, energy, duration, LUFS).</div>
+    <div id="expList"></div>
+  </div>
+  <div class="btnrow"><button class="btn" id="expBtn" onclick="doExport()">📤 Export selected</button></div>
+  <div id="expOut" style="display:none" class="card">
+    <h2>Ready</h2>
+    <div class="hint" id="expInfo"></div>
+    <div class="dl" id="expLinks"></div>
+  </div>
+</section>
+</main>
+<nav><div class="in">
+  <button class="on" onclick="tab('lib',this)" aria-label="Library"><span class="ico">📚</span>Library</button>
+  <button onclick="tab('set',this)" aria-label="Set builder"><span class="ico">🔗</span>Builder</button>
+  <button onclick="tab('ai',this)" aria-label="AI suggest"><span class="ico">🤖</span>Suggest</button>
+  <button onclick="tab('exp',this)" aria-label="Export"><span class="ico">📤</span>Export</button>
+</div></nav>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+let K='';try{K=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){}
+let MYTRACKS=[];
+if(K){try{Telegram.WebApp.ready();Telegram.WebApp.expand();Telegram.WebApp.setHeaderColor&&Telegram.WebApp.setHeaderColor('#070b16')}catch(e){}}
+async function api(p){const r=await fetch('/api/'+p,{headers:{'x-tg-init':K}});return r.json()}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>t?`${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,'0')}`:'–';
+const ebar=e=>`<div class="ebar"><i style="width:${(e||0)*10}%"></i></div>`;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2400)}
+function skels(n){return Array.from({length:n},()=>'<div class="skel"><div class="a"></div><div class="l"><i style="width:85%"></i><i></i></div></div>').join('')}
+function trackRow(t,i){
+  const ini=(t.camelot||'?').slice(0,3);
+  const hue=(parseInt(t.camelot)||1)*30;
+  return `<div class="tk">
+    <div class="art" style="background:linear-gradient(135deg,hsl(${hue},72%,50%),hsl(${hue+45},75%,38%))"><span class="key">${esc(ini)}</span></div>
+    <div class="meta"><div class="tt">${esc(t.title).slice(0,60)}</div><div class="st">${esc(t.artist||'Unknown artist')}</div></div>
+    <div class="tags"><span class="pill acc">${t.camelot||'–'}</span><span class="pill">${t.bpm||'–'}</span>${ebar(t.energy)}</div>
+  </div>`;
+}
+async function loadLib(){
+  document.getElementById('libList').innerHTML=skels(6);
+  try{
+    const d=await api('tracks');
+    if(d.error){
+      document.getElementById('libCount').textContent='Not connected';
+      document.getElementById('libList').innerHTML=`<div class="statelines"><span class="big">🔒</span><b style="color:var(--tx)">Open me from Telegram</b><br><br>This app needs your Telegram session.<br>Tap <b>🎛 Open DJ Sets</b> in the bot chat.</div>`;
+      return;
+    }
+    MYTRACKS=d.tracks||[];
+    document.getElementById('libCount').innerHTML=`<b>${MYTRACKS.length}</b> track${MYTRACKS.length==1?'':'s'} in library`;
+    if(!MYTRACKS.length){
+      document.getElementById('libList').innerHTML=`<div class="statelines"><span class="big">🎧</span><b style="color:var(--tx)">Nothing here yet</b><br><br>Send a link to the bot — tracks land here<br>with BPM, key &amp; energy analyzed.</div>`;
+      return;
+    }
+    document.getElementById('libList').innerHTML='<div class="card" style="padding:6px 4px">'+MYTRACKS.map((t,i)=>trackRow(t,i)).join('')+'</div>';
+    document.getElementById('seedSel').innerHTML='<option value="">— pick a track —</option>'+MYTRACKS.map(t=>`<option value="${t.id}">${esc(t.title).slice(0,45)} (${t.camelot||'?'})</option>`).join('');
+    fillExport([]);
+  }catch(e){
+    document.getElementById('libList').innerHTML=`<div class="statelines"><span class="big">📡</span>Connection failed.<br><br><button class="btn btn2" onclick="loadLib()">↻ Retry</button></div>`;
+  }
+}
+function tab(p,el){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+p).classList.add('on');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  if(p==='exp'&&!document.getElementById('expList').children.length)fillExport([]);
+}
+function tabById(p){document.querySelectorAll('nav button').forEach(b=>{if(b.getAttribute('onclick').includes("'"+p+"'"))b.click()})}
+async function build(){
+  const sid=document.getElementById('seedSel').value;if(!sid){toast('Pick a seed track first');return}
+  document.getElementById('setOut').innerHTML='<div class="card">'+skels(4)+'</div>';
+  document.body.classList.add('playing');
+  try{
+    const d=await api('build-set?seed_id='+sid);
+    if(d.error||!d.set||!d.set.length){
+      document.getElementById('setOut').innerHTML='<div class="card statelines"><span class="big">🕳️</span>No compatible tracks.<br><br>Need same key / ±1 Camelot step within ±6% BPM.<br>Download more tracks in that range.</div>';
+      return;
+    }
+    document.getElementById('setOut').innerHTML='<div class="count">🔗 Suggested set — '+d.set.length+' tracks</div><div class="card" style="padding:6px 4px">'+
+      d.set.map((t,i)=>`<div class="tk"><span class="num">${i+1}</span><div class="meta"><div class="tt">${esc(t.title).slice(0,50)}</div></div><div class="tags"><span class="pill acc">${t.camelot||'–'}</span><span class="pill">${t.bpm||'–'}</span>${ebar(t.energy)}</div></div>`).join('')+'</div>'+
+      `<div class="btnrow"><button class="btn" onclick='expIds(${JSON.stringify(d.set.map(t=>t.id))})'>📤 Export this set</button></div>`;
+  }catch(e){document.getElementById('setOut').innerHTML='<div class="card statelines">📡 Build failed — retry.</div>'}
+  finally{document.body.classList.remove('playing')}
+}
+function aiGo(m,el){
+  document.querySelectorAll('.mood').forEach(x=>x.classList.remove('on'));el&&el.classList.add('on');
+  if(!MYTRACKS.length){document.getElementById('aiOut').textContent='Download some tracks first!';return}
+  let seed=MYTRACKS[0];
+  if(m==='warmup')seed=[...MYTRACKS].sort((a,b)=>(a.energy||0)-(b.energy||0))[0];
+  else if(m==='peak')seed=[...MYTRACKS].sort((a,b)=>(b.energy||0)-(a.energy||0))[0];
+  else if(m==='closing')seed=[...MYTRACKS].sort((a,b)=>(a.bpm||999)-(b.bpm||999))[0];
+  else seed=MYTRACKS[Math.floor(Math.random()*MYTRACKS.length)];
+  document.getElementById('aiOut').innerHTML=`Seed: <b>${esc(seed.title).slice(0,50)}</b> — building…`;
+  document.getElementById('seedSel').value=seed.id;
+  tabById('set');build();
+}
+function fillExport(pre){
+  if(!MYTRACKS.length){document.getElementById('expList').innerHTML='<div class="statelines"><span class="big">📭</span>No tracks to export yet.</div>';return}
+  document.getElementById('expList').innerHTML='<div class="card" style="padding:6px 4px">'+MYTRACKS.map(t=>
+    `<label class="chk"><input type="checkbox" value="${t.id}" ${pre.includes(t.id)?'checked':''}><span class="box"></span>
+     <div class="meta" style="flex:1;min-width:0"><div class="tt" style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.title).slice(0,45)}</div></div>
+     <span class="pill">${t.camelot||'–'}</span></label>`).join('')+'</div>';
+}
+function expIds(ids){tabById('exp');fillExport(ids);toast(ids.length+' track(s) preselected')}
+async function doExport(){
+  const ids=[...document.querySelectorAll('#expList input:checked')].map(c=>+c.value);
+  if(!ids.length){toast('Select at least one track');return}
+  const btn=document.getElementById('expBtn');btn.disabled=true;btn.textContent='⏳ Exporting…';
+  try{
+    const d=await api('export?ids='+ids.join(','));
+    if(d.error){toast('Export failed');return}
+    const blobM=new Blob([d.m3u],{type:'audio/x-mpegurl'}),blobC=new Blob([d.csv],{type:'text/csv'});
+    document.getElementById('expOut').style.display='block';
+    document.getElementById('expInfo').textContent=d.count+' track(s) — import into Rekordbox or Serato.';
+    document.getElementById('expLinks').innerHTML=
+      `<a href="${URL.createObjectURL(blobM)}" download="set.m3u"><button class="btn btn2">⬇ set.m3u</button></a>
+       <a href="${URL.createObjectURL(blobC)}" download="set.csv"><button class="btn btn2">⬇ set.csv</button></a>`;
+    toast('Export ready ⬇');
+  }catch(e){toast('Export failed')}
+  finally{btn.disabled=false;btn.innerHTML='📤 Export selected'}
+}
+loadLib();
+</script></body></html>

@@ -1,0 +1,10 @@
+python-telegram-bot[job-queue]
+yt-dlp
+librosa
+soundfile
+mutagen
+openai
+numpy
+fastapi
+uvicorn
+python-dotenv

@@ -1,0 +1,13 @@
+[Unit]
+Description=Barlalar Music Downloader Bot
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/barlarlar/app
+ExecStart=/opt/barlarlar/venv/bin/python bot.py
+Restart=always
+RestartSec=5
+EnvironmentFile=/opt/barlarlar/app/.env
+
+[Install]
+WantedBy=multi-user.target

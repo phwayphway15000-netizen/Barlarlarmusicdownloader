@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Barlalar Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b16;--tx:#eef4ff;--mut:#8fa3c8;--acc:#168be8;--acc2:#7b5cff;--btn:#fff;
+--card:rgba(255,255,255,.045);--card2:#101e32;--line:rgba(255,255,255,.09);--glass:rgba(255,255,255,.045);--glassLine:rgba(255,255,255,.16);
+--ok:#4ade80;--err:#f87171;--warn:#fbbf24;--r:22px}
+body{background:var(--bg);background-image:radial-gradient(circle at 18% 12%,rgba(54,43,138,.42),transparent 34%),radial-gradient(circle at 85% 88%,rgba(18,102,184,.20),transparent 40%),radial-gradient(circle at 50% 120%,rgba(241,37,69,.10),transparent 45%);background-attachment:fixed}
+.logo .disc{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;box-shadow:0 0 0 4px rgba(255,255,255,.06),0 0 30px rgba(22,139,232,.55)}
+.logo h1{font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:-.5px}
+.stat .n{background:linear-gradient(115deg,#168be8,#0966ce);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--tx);min-height:100dvh;overscroll-behavior:none}
+.shell{max-width:720px;margin:0 auto;padding:0 0 100px}
+header{position:sticky;top:0;z-index:10;padding:18px 18px 12px;background:linear-gradient(180deg,rgba(7,11,22,.85),rgba(7,11,22,.4) 80%,transparent);backdrop-filter:blur(18px)}
+.logo{display:flex;align-items:center;gap:13px}
+.logo .sub{font-size:11px;color:var(--mut);font-weight:600}
+.role{margin-left:auto;font-size:10px;font-weight:800;padding:5px 10px;border-radius:8px;letter-spacing:.6px}
+.role.super{background:rgba(22,139,232,.18);color:#6ec1ff;border:1px solid rgba(22,139,232,.35)}
+.role.sub{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(10,16,32,.78);backdrop-filter:blur(20px);border-top:1px solid var(--glassLine);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav .in{max-width:720px;margin:0 auto;display:flex;gap:6px}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 7px;border-radius:14px;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all .15s}
+nav button .ico{font-size:20px;filter:grayscale(1);opacity:.55}
+nav button.on{color:#fff;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+nav button.on .ico{filter:none;opacity:1;transform:translateY(-1px)}
+
+main{padding:14px 16px}
+section{display:none;animation:fade .2s ease} section.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){section{animation:none}}
+
+.card{background:var(--glass);border:1px solid var(--glassLine);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.card h2{font-size:14px;font-weight:800;margin-bottom:5px;letter-spacing:.2px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.6}
+
+/* stat grid */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--glass);border:1px solid var(--glassLine);border-radius:var(--r);padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+.stat .n{font-size:26px;font-weight:900;background:linear-gradient(115deg,#168be8,#0966ce);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{font-size:11px;color:var(--mut);margin-top:3px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.stat.g .n{background:linear-gradient(115deg,#4ade80,#22c55e);-webkit-background-clip:text;background-clip:text}
+.stat.w .n{background:linear-gradient(115deg,#fbbf24,#f59e0b);-webkit-background-clip:text;background-clip:text}
+
+/* tables */
+.tbl{background:var(--glass);border:1px solid var(--glassLine);border-radius:var(--r);overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.trw{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.trw:last-child{border:0}
+.trw .meta{flex:1;min-width:0}
+.trw .tt{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trw .st{font-size:11.5px;color:var(--mut);margin-top:2px}
+.badge{font-size:10.5px;padding:4px 9px;border-radius:7px;font-weight:800;white-space:nowrap}
+.bpro{background:rgba(74,222,128,.14);color:var(--ok);border:1px solid rgba(74,222,128,.3)}
+.bfree{background:rgba(255,255,255,.07);color:var(--mut)}
+.bban{background:rgba(248,113,113,.14);color:var(--err);border:1px solid rgba(248,113,113,.3)}
+.bact{background:rgba(74,222,128,.14);color:var(--ok)}
+.boff{background:rgba(255,255,255,.07);color:var(--mut)}
+
+/* buttons */
+.btn{background:linear-gradient(115deg,#168be8,#0966ce);border:0;color:#fff;padding:12px 17px;border-radius:12px;font-weight:800;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:42px;box-shadow:0 10px 26px rgba(9,102,206,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .1s}
+.btn:active{transform:scale(.97)} .btn[disabled]{opacity:.45;pointer-events:none}
+.btn2{background:var(--card2);color:var(--tx);border:1px solid var(--glassLine);box-shadow:none}
+.btn2:active{background:#16263f}
+.btnsm{padding:8px 13px;font-size:12px;min-height:34px;border-radius:10px}
+.btnrow{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:110px}
+.iconbtn{background:var(--card2);border:1px solid var(--glassLine);color:var(--tx);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:14px;display:grid;place-items:center;flex-shrink:0}
+.iconbtn.warn{color:var(--err)} .iconbtn.ok{color:var(--ok)}
+
+/* forms */
+input,textarea,select{background:var(--card2);border:1px solid var(--glassLine);color:var(--tx);border-radius:12px;padding:11px 13px;font-size:14px;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:inherit}
+label{display:block;font-size:10.5px;color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin:12px 0 6px}
+label:first-child{margin-top:0}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238fa3c8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+input[type=file]{color:var(--mut);font-size:12px}
+.frow{display:flex;gap:9px} .frow>*{flex:1}
+
+/* seg control */
+.seg{display:flex;background:var(--card2);border-radius:12px;padding:3px;margin-top:9px;border:1px solid var(--line)}
+.seg button{flex:1;background:none;border:0;color:var(--mut);padding:9px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer}
+.seg button.on{background:linear-gradient(115deg,#168be8,#0966ce);color:#fff}
+
+/* user row expander */
+.urw{border-bottom:1px solid var(--line)} .urw:last-child{border:0}
+.urw .head{display:flex;align-items:center;gap:11px;padding:12px 14px;cursor:pointer}
+.urw .av{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#168be8,#7b5cff);display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff;flex-shrink:0;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.2)}
+.urw .body{padding:0 13px 12px;display:none}
+.urw.open .body{display:block}
+.urw .chev{color:var(--mut);font-size:12px;transition:transform .15s;flex-shrink:0}
+.urw.open .chev{transform:rotate(90deg)}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0} .kv b{color:var(--mut);font-weight:600}
+
+/* states */
+.statelines{padding:38px 20px;text-align:center;color:var(--mut);font-size:13px;line-height:1.6}
+.statelines .big{font-size:34px;display:block;margin-bottom:10px}
+.skel{padding:11px 10px;display:flex;gap:11px;align-items:center}
+.skel .a{width:34px;height:34px;border-radius:9px;background:var(--card2);animation:pulse 1.2s ease-in-out infinite}
+.skel .l{flex:1}.skel .l i{display:block;height:9px;border-radius:5px;background:var(--card2);margin:5px 0;animation:pulse 1.2s ease-in-out infinite}
+.skel .l i:last-child{width:55%}
+@keyframes pulse{50%{opacity:.45}}
+.count{font-size:11.5px;color:var(--mut);font-weight:600;margin:4px 2px 10px;text-transform:uppercase;letter-spacing:.7px}
+.toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:#16273f;border:1px solid var(--glassLine);color:var(--tx);padding:11px 19px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:all .25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 20px rgba(22,139,232,.15);white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style></head>
+<body>
+<div class="shell">
+<header><div class="logo"><img class="disc" src="/assets/logo.png" alt="Barlalar"><div><h1>Barlalar Admin</h1><div class="sub" id="me">…</div></div><span class="role" id="roleBadge" style="display:none"></span></div></header>
+<main>
+
+<!-- OVERVIEW -->
+<section id="s-ov" class="on">
+  <div class="stats" id="stats"></div>
+  <div class="card"><h2>📥 Latest downloads</h2><div id="latest"></div></div>
+</section>
+
+<!-- USERS -->
+<section id="s-us">
+  <div class="card"><h2>👥 Users</h2><div class="hint" style="margin-bottom:8px">Tap a user to expand actions. <b>Pro</b> grants a 30d sub; <b>+30d</b> extends; <b>Free</b> clears the plan; <b>Ban</b> blocks the bot.</div>
+    <div class="frow" style="margin-bottom:10px"><input id="uq" placeholder="Search name / @user / id…" oninput="renderUsers()"></div>
+    <div class="tbl" id="userList"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="s-cfg">
+  <div class="card"><h2>⚙️ Plan limits</h2><div class="hint" style="margin-bottom:10px">Daily caps per plan. Per-user override in each user's row beats these.</div>
+    <div id="limRows"></div>
+  </div>
+  <div class="card"><h2>About limits</h2><div class="hint">• Downloads + AI calls reset at <b>00:00 UTC</b>.<br>• Blank / non-numeric per-user override = inherit plan default.<br>• Pro expiry is still controlled by <b>expires_at</b> — these caps apply while the sub is live.</div></div>
+</section>
+
+<!-- ADMINS -->
+<section id="s-sa">
+  <div class="card"><h2>🛡 Sub-admins</h2><div class="hint">Sub-admins can use every admin page here except this one — only you (super-admin) manage them.</div>
+    <div class="frow" style="margin-top:12px"><input id="saId" inputmode="numeric" placeholder="Telegram user ID"><input id="saName" placeholder="Name (optional)"></div>
+    <div class="btnrow"><button class="btn" onclick="saAdd()">＋ Add sub-admin</button></div>
+  </div>
+  <div class="tbl" id="saList"></div>
+</section>
+
+<!-- BROADCAST -->
+<section id="s-bc">
+  <div class="card"><h2>📣 Broadcast</h2>
+    <label>Message (HTML ok)</label><textarea id="bcBody" placeholder="Your message to users…"></textarea>
+    <label>Target</label><select id="bcTarget"><option value="active">All active users</option><option value="pro">Pro only</option><option value="free">Free only</option></select>
+    <label>Attach image (optional)</label><input type="file" id="bcFile" accept="image/*">
+    <div class="btnrow"><button class="btn" id="bcBtn" onclick="sendBc()">📣 Send</button></div>
+    <div class="hint" id="bcRes" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h2>History</h2><div class="tbl" id="bcList"></div></div>
+</section>
+
+<!-- CRON -->
+<section id="s-cron">
+  <div class="card"><h2>⏰ Scheduled ad</h2><div class="hint">Repeating broadcast — fires even if the dashboard is closed. Runs inside the miniapp service.</div>
+    <label>Name</label><input id="cjName" placeholder="e.g. Daily promo">
+    <label>Message</label><textarea id="cjBody" placeholder="Ad text (HTML ok)…"></textarea>
+    <label>Schedule</label><select id="cjSched"><option value="hourly">Hourly</option><option value="every_6h">Every 6 h</option><option value="every_12h">Every 12 h</option><option value="daily" selected>Daily</option></select>
+    <label>Target</label><select id="cjTarget"><option value="active">All active</option><option value="pro">Pro only</option><option value="free">Free only</option></select>
+    <label>Attach image (optional)</label><input type="file" id="cjFile" accept="image/*">
+    <div class="btnrow"><button class="btn" onclick="cjAdd()">＋ Schedule</button></div>
+  </div>
+  <div class="tbl" id="cjList"></div>
+</section>
+
+</main>
+<nav><div class="in">
+  <button class="on" onclick="tab('ov',this)"><span class="ico">📊</span>Overview</button>
+  <button onclick="tab('us',this)"><span class="ico">👥</span>Users</button>
+  <button onclick="tab('sa',this)" id="navSa" style="display:none"><span class="ico">🛡</span>Admins</button>
+  <button onclick="tab('bc',this)"><span class="ico">📣</span>Broadcast</button>
+  <button onclick="tab('cron',this)"><span class="ico">⏰</span>Cron</button>
+  <button onclick="tab('cfg',this)"><span class="ico">⚙️</span>Limits</button>
+</div></nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let K='';try{K=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)||''}catch(e){}
+let ME={},USERS=[];
+if(K){try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>t?new Date(t*1000).toLocaleString().slice(0,16):'–';
+const fd=o=>{const f=new FormData();for(const k in o)f.append(k,o[k]);return f};
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._x);t._x=setTimeout(()=>t.classList.remove('show'),2600)}
+async function api(p,o={}){o.headers={'x-tg-init':K,...(o.headers||{})};const r=await fetch('/api/miniadmin/'+p,o);return r.json()}
+function skels(n){return Array.from({length:n},()=>'<div class="skel"><div class="a"></div><div class="l"><i style="width:80%"></i><i></i></div></div>').join('')}
+
+async function boot(){
+  ME=await api('me');
+  if(ME.error){document.querySelector('main').innerHTML='<div class="statelines"><span class="big">🔒</span><b style="color:var(--tx)">Admin only</b><br><br>Open this page from Telegram<br>as an authorized admin.</div>';document.querySelector('nav').style.display='none';return}
+  if(!ME.is_admin){document.querySelector('main').innerHTML='<div class="statelines"><span class="big">🚫</span>Your account isn\'t an admin.</div>';document.querySelector('nav').style.display='none';return}
+  document.getElementById('me').textContent='tg:'+ME.uid;
+  const rb=document.getElementById('roleBadge');rb.style.display='';rb.className='role '+(ME.is_superadmin?'super':'sub');rb.textContent=ME.is_superadmin?'SUPER':'ADMIN';
+  if(ME.is_superadmin)document.getElementById('navSa').style.display='';
+  loadOv();
+}
+function tab(p,el){document.querySelectorAll('section').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+p).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));el.classList.add('on');({ov:loadOv,us:loadUs,sa:loadSa,bc:loadBc,cron:loadCron,cfg:loadLim})[p]()}
+
+async function loadOv(){
+  document.getElementById('stats').innerHTML='<div class="stat"><div class="n">…</div></div>'.repeat(4);
+  const [u,t]=await Promise.all([api('users'),fetch('/api/tracks',{headers:{'x-tg-init':K}}).then(r=>r.json()).catch(()=>({}))]);
+  USERS=u.users||[];
+  const pro=USERS.filter(x=>x.plan==='pro').length,ban=USERS.filter(x=>x.status==='banned').length;
+  const tk=(t.tracks||[]);
+  document.getElementById('stats').innerHTML=
+    `<div class="stat"><div class="n">${USERS.length}</div><div class="l">Users</div></div>
+     <div class="stat g"><div class="n">${pro}</div><div class="l">Pro subs</div></div>
+     <div class="stat w"><div class="n">${ban}</div><div class="l">Banned</div></div>
+     <div class="stat"><div class="n">${tk.length}</div><div class="l">My tracks</div></div>`;
+  document.getElementById('latest').innerHTML=tk.slice(0,8).map(x=>`<div class="trw"><div class="meta"><div class="tt">${esc(x.title).slice(0,45)}</div><div class="st">${esc(x.artist||'')}</div></div><span class="badge bfree">${x.camelot||'–'}</span><span class="badge bfree">${x.bpm||'–'}</span></div>`).join('')||'<div class="statelines">No tracks yet</div>';
+}
+
+async function loadUs(){
+  document.getElementById('userList').innerHTML=skels(6);
+  const d=await api('users');USERS=d.users||[];renderUsers();
+}
+function renderUsers(){
+  const q=(document.getElementById('uq').value||'').toLowerCase();
+  const rows=USERS.filter(u=>!q||(u.first_name||'').toLowerCase().includes(q)||(u.username||'').toLowerCase().includes(q)||String(u.tg_user_id).includes(q));
+  document.getElementById('userList').innerHTML=rows.map(u=>{
+    const ini=(u.first_name||u.username||'?')[0].toUpperCase();
+    const use=(u.dl_today||0)+' dl · '+(u.ai_today||0)+' ai today';
+    const dlOv=u.dl_limit!=null?u.dl_limit:'def',aiOv=u.ai_limit!=null?u.ai_limit:'def';
+    return `<div class="urw" id="u${u.tg_user_id}">
+      <div class="head" onclick="document.getElementById('u${u.tg_user_id}').classList.toggle('open')">
+        <div class="av">${esc(ini)}</div>
+        <div class="meta"><div class="tt">${esc(u.first_name||'—')} <span class="mut">${u.username?'@'+esc(u.username):''}</span></div><div class="st">${u.tg_user_id} · ${use}</div></div>
+        <span class="badge ${u.plan==='pro'?'bpro':'bfree'}">${u.plan}</span>
+        <span class="badge ${u.status==='banned'?'bban':'bact'}">${u.status}</span>
+        <span class="chev">▸</span></div>
+      <div class="body">
+        <div class="kv"><b>Downloads (lifetime)</b><span>${u.dl_count||0}</span></div>
+        <div class="kv"><b>Today</b><span>${use}</span></div>
+        <div class="kv"><b>Limits</b><span>${dlOv} dl · ${aiOv} ai ${u.dl_limit!=null||u.ai_limit!=null?'<span style="color:var(--warn)">override</span>':''}</span></div>
+        <div class="kv"><b>Expires</b><span>${u.expires_at?fmt(u.expires_at):'never'}</span></div>
+        <div class="kv"><b>Joined</b><span>${fmt(u.joined_at)}</span></div>
+        <div class="kv"><b>Last seen</b><span>${fmt(u.last_seen)}</span></div>
+        <div class="btnrow">
+          <button class="btn btnsm" onclick="uAct(${u.tg_user_id},'pro',30)">Pro 30d</button>
+          <button class="btn btn2 btnsm" onclick="uAct(${u.tg_user_id},'extend',30)">+30d</button>
+          <button class="btn btn2 btnsm" onclick="uAct(${u.tg_user_id},'free')">Free</button>
+          <button class="btn btn2 btnsm" style="color:${u.status==='banned'?'var(--ok)':'var(--err)'}" onclick="uAct(${u.tg_user_id},'${u.status==='banned'?'unban':'ban'}')">${u.status==='banned'?'✓ Unban':'✕ Ban'}</button>
+        </div>
+        <label style="margin-top:10px">Per-user daily caps — blank = plan default</label>
+        <div class="frow"><input id="dl_${u.tg_user_id}" inputmode="numeric" placeholder="dl/day" value="${u.dl_limit??''}"><input id="ai_${u.tg_user_id}" inputmode="numeric" placeholder="ai/day" value="${u.ai_limit??''}"></div>
+        <div class="btnrow"><button class="btn btn2 btnsm" onclick="uLim(${u.tg_user_id})">💾 Set limits</button><button class="btn btn2 btnsm" onclick="uLimClear(${u.tg_user_id})">↺ Reset to plan</button></div>
+      </div></div>`;
+  }).join('')||'<div class="statelines">No matches</div>';
+}
+async function uLim(id){
+  const dl=document.getElementById('dl_'+id).value.trim(),ai=document.getElementById('ai_'+id).value.trim();
+  const d=await api('user/limits',{method:'POST',body:fd({tg_user_id:id,dl_limit:dl,ai_limit:ai})});
+  toast(d.ok?'Limits saved':'Error');loadUs();
+}
+async function uLimClear(id){await api('user/limits',{method:'POST',body:fd({tg_user_id:id,dl_limit:'',ai_limit:''})});toast('Reset to plan defaults');loadUs()}
+async function uAct(id,act,days){
+  const d=await api('user',{method:'POST',body:fd({tg_user_id:id,action:act,days:days||0})});
+  toast(d.ok?'Done':('Error: '+d.error));loadUs();
+}
+
+async function loadSa(){
+  document.getElementById('saList').innerHTML=skels(3);
+  const d=await api('subadmins');
+  document.getElementById('saList').innerHTML=(d.subadmins||[]).map(s=>`<div class="trw"><div class="meta"><div class="tt">${esc(s.username||'—')}</div><div class="st">${s.tg_user_id}</div></div><span class="mut" style="font-size:11px">${fmt(s.added_at)}</span><button class="iconbtn warn" onclick="saDel(${s.tg_user_id})">✕</button></div>`).join('')||'<div class="statelines">None — you\'re the only admin</div>';
+}
+async function saAdd(){
+  const id=saId.value.trim();if(!/^\d+$/.test(id)){toast('Numeric tg id required');return}
+  const d=await api('subadmins',{method:'POST',body:fd({tg_user_id:id,username:saName.value})});
+  if(d.error){toast(d.error);return}saId.value=saName.value='';toast('Sub-admin added');loadSa();
+}
+async function saDel(id){await api('subadmins/'+id,{method:'DELETE'});toast('Removed');loadSa()}
+
+async function loadBc(){
+  document.getElementById('bcList').innerHTML=skels(3);
+  const d=await api('broadcasts');
+  document.getElementById('bcList').innerHTML=(d.broadcasts||[]).map(b=>`<div class="trw"><div class="meta"><div class="tt">${esc(b.body)||'—'}</div><div class="st">${fmt(b.created_at)}${b.has_photo?' · 📷':''}</div></div><span class="badge bpro">✓${b.sent_ok}</span>${b.sent_fail?`<span class="badge bban">✕${b.sent_fail}</span>`:''}</div>`).join('')||'<div class="statelines">No broadcasts yet</div>';
+}
+async function sendBc(){
+  const btn=document.getElementById('bcBtn');btn.disabled=true;btn.textContent='⏳ Sending…';
+  const f=new FormData();f.append('body',bcBody.value);f.append('target',bcTarget.value);
+  if(bcFile.files[0])f.append('file',bcFile.files[0]);
+  const d=await api('broadcast',{method:'POST',body:f});
+  btn.disabled=false;btn.innerHTML='📣 Send';
+  if(d.ok){bcRes.textContent=`✅ sent ${d.sent} · failed ${d.failed}`;bcBody.value='';bcFile.value='';loadBc();toast('Broadcast sent')}
+  else bcRes.textContent='❌ '+d.error;
+}
+
+async function loadCron(){
+  document.getElementById('cjList').innerHTML=skels(3);
+  const d=await api('cronjobs');
+  document.getElementById('cjList').innerHTML=(d.cronjobs||[]).map(j=>{
+    const next=j.last_run?new Date((j.last_run+j.interval_sec)*1000).toLocaleString().slice(0,16):'soon';
+    return `<div class="trw"><div class="meta"><div class="tt">${esc(j.name)}</div><div class="st">${j.schedule} · → ${j.target} · next ~${next} · ✓${j.sent_ok||0} ✕${j.sent_fail||0}</div></div>
+    <button class="iconbtn ${j.enabled?'ok':''}" onclick="cjTgl(${j.id},${j.enabled?0:1})" title="${j.enabled?'Disable':'Enable'}">${j.enabled?'⏸':'▶'}</button>
+    <button class="iconbtn warn" onclick="cjDel(${j.id})">✕</button></div>`;
+  }).join('')||'<div class="statelines">No scheduled ads</div>';
+}
+async function cjAdd(){
+  if(!cjName.value.trim()||!cjBody.value.trim()){toast('Name + message required');return}
+  const f=new FormData();f.append('name',cjName.value);f.append('body',cjBody.value);f.append('schedule',cjSched.value);f.append('target',cjTarget.value);
+  if(cjFile.files[0])f.append('file',cjFile.files[0]);
+  const d=await api('cronjobs',{method:'POST',body:f});
+  if(d.error){toast(d.error);return}
+  cjName.value=cjBody.value='';cjFile.value='';toast('Scheduled');loadCron();
+}
+async function cjTgl(id,en){await api('cronjobs/'+id+'/toggle',{method:'POST',body:fd({enabled:en})});loadCron()}
+async function cjDel(id){await api('cronjobs/'+id,{method:'DELETE'});toast('Deleted');loadCron()}
+
+async function loadLim(){
+  document.getElementById('limRows').innerHTML=skels(2);
+  const d=await api('limits');const L=d.limits||{};
+  document.getElementById('limRows').innerHTML=['free','pro'].map(p=>{
+    const l=L[p]||{dl:'?',ai:'?'};
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px;text-transform:capitalize">${p==='pro'?'⭐ Pro':'Free'}</b><span class="mut" style="font-size:11px">current: ${l.dl} dl · ${l.ai} ai</span></div>
+      <div class="frow"><input id="L_${p}_dl" inputmode="numeric" placeholder="dl/day" value="${l.dl}"><input id="L_${p}_ai" inputmode="numeric" placeholder="ai/day" value="${l.ai}"></div>
+      <div class="btnrow"><button class="btn btn2 btnsm" onclick="setLim('${p}')">💾 Save ${p}</button></div></div>`;
+  }).join('').replace(/border-bottom:1px solid var(--line)(?![\s\S]*border-bottom)/,'border:0');
+}
+async function setLim(p){
+  const dl=document.getElementById('L_'+p+'_dl').value.trim(),ai=document.getElementById('L_'+p+'_ai').value.trim();
+  await api('limits',{method:'POST',body:fd({plan:p,kind:'dl',value:dl||0})});
+  await api('limits',{method:'POST',body:fd({plan:p,kind:'ai',value:ai||0})});
+  toast(p+' limits saved');loadLim();
+}
+boot();
+</script></body></html>

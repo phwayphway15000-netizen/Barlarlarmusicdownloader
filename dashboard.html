@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barlalar Admin</title>
+<style>
+:root{--bg:#0d0f14;--card:#161a22;--card2:#1d222c;--acc:#ff6b35;--grn:#4ade80;--red:#f87171;--tx:#e8e8ec;--mut:#8a8f9a}
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--tx);min-height:100vh;display:flex}
+#login{margin:auto;width:340px;padding:30px;background:var(--card);border-radius:14px;text-align:center}
+#login input{width:100%;padding:10px;margin:10px 0;background:var(--card2);border:1px solid #2a2f3a;border-radius:8px;color:var(--tx)}
+#login button{width:100%;padding:10px;background:var(--acc);border:0;border-radius:8px;color:#fff;font-weight:700;cursor:pointer}
+#app{display:none;width:100%}
+nav{width:190px;min-height:100vh;background:var(--card);padding:20px 14px;position:sticky;top:0;height:100vh}
+nav .logo{font-size:18px;font-weight:800;margin-bottom:24px}
+nav .logo span{color:var(--acc)}
+nav button{display:block;width:100%;padding:10px 12px;margin-bottom:6px;background:none;border:0;color:var(--tx);text-align:left;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on,nav button:hover{background:var(--card2)}
+nav button.on{color:var(--acc)}
+main{flex:1;padding:24px;max-width:1100px}
+h2{font-size:19px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.card{background:var(--card);border-radius:12px;padding:16px}
+.card .n{font-size:26px;font-weight:700;color:var(--acc)}
+.card .l{font-size:12px;color:var(--mut);margin-top:4px}
+.card.sub .n{color:var(--grn);font-size:20px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #22262f}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-weight:700;font-size:12px}
+.bfree{background:#2a2f3a;color:var(--mut)} .bpro{background:#2d3a2a;color:var(--grn)}
+.bban{background:#3a2a2a;color:var(--red)} .bkey{background:#2a2f3a;color:var(--acc)}
+.btn{background:var(--card2);border:0;color:var(--tx);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;margin-right:4px}
+.btn.warn{color:var(--red)} .btn.ok{color:var(--grn)} .btn.acc{background:var(--acc);color:#fff}
+textarea,input[type=text],input[type=number],select{background:var(--card2);border:1px solid #2a2f3a;color:var(--tx);border-radius:8px;padding:9px 12px;font-size:13px;width:100%}
+input[type=file]{color:var(--mut)}
+.section{background:var(--card);border-radius:12px;padding:18px;margin-bottom:18px}
+.mut{color:var(--mut);font-size:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.col{flex:1;min-width:260px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.up{background:var(--grn)} .down{background:var(--red)}
+#toast{position:fixed;bottom:20px;right:20px;background:var(--card2);border:1px solid #333;padding:12px 18px;border-radius:10px;display:none}
+.ebar{height:6px;width:80px;background:#2a2f3a;border-radius:3px;overflow:hidden}
+.ebar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ffd166)}
+</style></head><body>
+<div id="login"><h3>🎛 Barlalar Admin</h3><input id="key" type="password" placeholder="Admin key"><button onclick="auth()">Sign in</button></div>
+<div id="app">
+<nav>
+  <div class="logo">🎛 Bar<span>lalar</span></div>
+  <button class="on" data-p="ov" onclick="tab('ov',this)">📊 Overview</button>
+  <button data-p="us" onclick="tab('us',this)">👥 Users</button>
+  <button data-p="bc" onclick="tab('bc',this)">📣 Broadcast</button>
+  <button data-p="ck" onclick="tab('ck',this)">🍪 Cookies</button>
+  <button data-p="sys" onclick="tab('sys',this)">🖥 System</button>
+</nav>
+<main>
+  <div id="p-ov">
+    <h2>Overview</h2>
+    <div class="cards">
+      <div class="card"><div class="n" id="cTracks">–</div><div class="l">Tracks</div></div>
+      <div class="card"><div class="n" id="cUsers">–</div><div class="l">Users</div></div>
+      <div class="card sub"><div class="n" id="cPro">–</div><div class="l">Pro subs</div></div>
+      <div class="card"><div class="n" id="cBpm">–</div><div class="l">Avg BPM</div></div>
+    </div>
+    <div class="section"><b>Latest downloads</b><br><br>
+      <table><thead><tr><th>Track</th><th>User</th><th>BPM</th><th>Key</th><th>Energy</th></tr></thead><tbody id="rTracks"></tbody></table>
+    </div>
+  </div>
+
+  <div id="p-us" style="display:none">
+    <h2>User Control Center</h2>
+    <div class="section">
+      <table><thead><tr><th>User</th><th>Plan</th><th>Status</th><th>Expires</th><th>DLs</th><th>Last seen</th><th>Actions</th></tr></thead><tbody id="rUsers"></tbody></table>
+    </div>
+    <div class="mut">Pro = grant 30d sub · +30d = extend · Free = remove plan · Ban/Unban = block access.</div>
+  </div>
+
+  <div id="p-bc" style="display:none">
+    <h2>Broadcast</h2>
+    <div class="section">
+      <label class="mut">Message (HTML ok)</label><br>
+      <textarea id="bcBody" rows="6" placeholder="Your message to all active users…"></textarea><br><br>
+      <label class="mut">Attach image (optional)</label><br>
+      <input type="file" id="bcFile" accept="image/*"><br><br>
+      <button class="btn acc" onclick="sendBc()">📣 Send to all users</button>
+      <span class="mut" id="bcRes"></span>
+    </div>
+    <div class="section"><b>Recent broadcasts</b><br><br>
+      <table><thead><tr><th>#</th><th>Message</th><th>Photo</th><th>Sent</th><th>Failed</th><th>Time</th></tr></thead><tbody id="rBc"></tbody></table>
+    </div>
+  </div>
+
+  <div id="p-ck" style="display:none">
+    <h2>YouTube Cookies</h2>
+    <div class="section">
+      <p class="mut" id="ckStatus">Checking…</p><br>
+      <label class="mut">Paste cookies.txt content (export from a logged-in YouTube browser session with "Get cookies.txt LOCALLY")</label><br>
+      <textarea id="ckBody" rows="10" placeholder="# Netscape HTTP Cookie File&#10;.youtube.com TRUE / TRUE 0 SID ..."></textarea><br><br>
+      <button class="btn acc" onclick="saveCk()">💾 Save cookies</button>
+      <button class="btn warn" onclick="delCk()">🗑 Remove</button>
+      <span class="mut" id="ckRes"></span>
+    </div>
+    <div class="section mut">Cookies fix the "Sign in to confirm you're not a bot" YouTube block on this VPS's datacenter IP. Use a throwaway Google account, not your main. Valid ~months.</div>
+  </div>
+
+  <div id="p-sys" style="display:none">
+    <h2>System</h2>
+    <div class="cards" id="sysCards"></div>
+    <div class="section" id="sysSvc"></div>
+  </div>
+</main>
+</div>
+<div id="toast"></div>
+<script>
+let K=localStorage.getItem('bl_key')||'';
+const H=()=>({'x-admin-key':K});
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
+async function api(p,opts){opts=opts||{};opts.headers={...H(),...(opts.headers||{})};const r=await fetch('/api/admin/'+p,opts);if(r.status===403){localStorage.removeItem('bl_key');location.reload()}return r.json()}
+async function auth(){K=document.getElementById('key').value.trim();localStorage.setItem('bl_key',K);const s=await fetch('/api/health');if(!s.ok)return alert('API unreachable');const d=await api('stats');if(d.error)return alert('Wrong key');document.getElementById('login').style.display='none';document.getElementById('app').style.display='flex';loadOv()}
+if(K){document.getElementById('key').value=K;auth()}
+function tab(p,el){document.querySelectorAll('main>div').forEach(d=>d.style.display='none');document.getElementById('p-'+p).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));el.classList.add('on');({ov:loadOv,us:loadUs,bc:loadBc,ck:loadCk,sys:loadSys})[p]()}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>t?new Date(t*1000).toLocaleString().slice(0,16):'–';
+
+async function loadOv(){
+  const d=await api('stats'); if(d.error)return;
+  cTracks.textContent=d.total_tracks; cUsers.textContent=d.users; cPro.textContent=d.pro_users;
+  cBpm.textContent=d.avg_bpm||'–';
+  rTracks.innerHTML=d.tracks.slice(0,15).map(t=>`<tr><td><b>${esc(t.title).slice(0,55)}</b><br><span class="mut">${esc(t.artist||'')}</span></td><td class="mut">${esc(t.username||t.tg_user_id)}</td><td>${t.bpm??'–'}</td><td>${t.camelot?`<span class="badge bkey">${t.camelot}</span>`:'–'}</td><td><div class="ebar"><i style="width:${(t.energy||0)*10}%"></i></div></td></tr>`).join('');
+}
+async function loadUs(){
+  const d=await api('users'); if(d.error)return;
+  rUsers.innerHTML=d.users.map(u=>`<tr>
+    <td><b>${esc(u.first_name||'')} ${esc('@'+u.username)}</b><br><span class="mut">${u.tg_user_id}</span></td>
+    <td><span class="badge ${u.plan==='pro'?'bpro':'bfree'}">${u.plan}</span></td>
+    <td><span class="badge ${u.status==='banned'?'bban':'bpro'}">${u.status}</span></td>
+    <td class="mut">${u.expires_in_days!=null?u.expires_in_days+'d':'∞'}</td>
+    <td>${u.tracks}</td><td class="mut">${fmt(u.last_seen)}</td>
+    <td>
+      <button class="btn ok" onclick="uAct(${u.tg_user_id},'pro',30)">Pro 30d</button>
+      <button class="btn" onclick="uAct(${u.tg_user_id},'extend',30)">+30d</button>
+      <button class="btn" onclick="uAct(${u.tg_user_id},'free')">Free</button>
+      <button class="btn warn" onclick="uAct(${u.tg_user_id},'${u.status==='banned'?'unban':'ban'}')">${u.status==='banned'?'Unban':'Ban'}</button>
+    </td></tr>`).join('');
+}
+async function uAct(id,act,days){
+  const f=new FormData();f.append('tg_user_id',id);f.append('action',act);if(days)f.append('days',days);
+  const d=await api('user',{method:'POST',body:f});toast(act+' → '+(d.ok?'ok':d.error));loadUs();
+}
+async function loadBc(){
+  const d=await api('broadcasts');if(d.error)return;
+  rBc.innerHTML=d.broadcasts.map(b=>`<tr><td>${b.id}</td><td>${esc(b.body).slice(0,60)}</td><td>${b.has_photo?'📷':'—'}</td><td>${b.sent_ok}</td><td>${b.sent_fail}</td><td class="mut">${fmt(b.created_at)}</td></tr>`).join('');
+}
+async function sendBc(){
+  const f=new FormData();f.append('body',bcBody.value);
+  if(bcFile.files[0])f.append('file',bcFile.files[0]);
+  bcRes.textContent=' sending…';
+  const d=await api('broadcast',{method:'POST',body:f});
+  bcRes.textContent=d.ok?` ✅ sent ${d.sent}/${d.total}`:' ❌ '+d.error;
+  loadBc();
+}
+async function loadCk(){
+  const d=await api('cookies');if(d.error)return;
+  ckStatus.innerHTML=d.present?`✅ cookies.txt present — ${d.size} bytes, uploaded ${d.age_h}h ago`:'⚠️ no cookies yet — YouTube downloads are blocked';
+}
+async function saveCk(){
+  const f=new FormData();f.append('content',ckBody.value);
+  const d=await api('cookies',{method:'POST',body:f});
+  ckRes.textContent=d.ok?' ✅ saved ('+d.size+' bytes)':' ❌ '+d.error;loadCk();
+}
+async function delCk(){await api('cookies',{method:'DELETE'});loadCk()}
+async function loadSys(){
+  const d=await api('system');if(d.error)return;
+  sysCards.innerHTML=`
+    <div class="card"><div class="n">${d.cpu_pct}%</div><div class="l">CPU</div></div>
+    <div class="card"><div class="n">${d.mem_pct}%</div><div class="l">RAM</div></div>
+    <div class="card"><div class="n">${d.disk_pct}%</div><div class="l">Disk</div></div>
+    <div class="card"><div class="n">${d.uptime_h}h</div><div class="l">Uptime</div></div>
+    <div class="card"><div class="n">${d.db_size_mb}MB</div><div class="l">DB size</div></div>`;
+  sysSvc.innerHTML='<b>Services</b><br><br>'+Object.entries(d.services).map(([k,v])=>`<div><span class="dot ${v==='active'?'up':'down'}"></span>${k} — ${v}</div>`).join('')+`<br><span class="mut">Load: ${d.load.join(' / ')}</span>`;
+}
+</script></body></html>
